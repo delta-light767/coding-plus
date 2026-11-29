@@ -17,6 +17,7 @@ import com.codingplus.app.ide.PythonRunner
 import com.codingplus.app.ide.ProjectRepository
 import com.codingplus.app.ide.logic.Formatting
 import com.codingplus.app.ide.logic.SearchReplace
+import com.codingplus.app.security.SecurityCenterScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,6 +36,7 @@ fun IdeScreen() {
     var showCreate by remember { mutableStateOf(false) }
     var newProject by remember { mutableStateOf("") }
     var showFiles by remember { mutableStateOf(false) }
+    var showSecurity by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun save() {
@@ -48,12 +50,16 @@ fun IdeScreen() {
             .onFailure { output = "Open failed: ${it.message}" }
     }
 
+    if (showSecurity) {
+        SecurityCenterScreen(onBack = { showSecurity = false })
+    } else {
     Column(Modifier.fillMaxSize().background(Color(0xFF080D18)).padding(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("CODING PLUS", color = Color(0xFF39C6FF), fontSize = 20.sp)
                 Text("PYTHON IDE  ÔÇó  PROJECT WORKSPACE", color = Color(0xFF8093AD), fontSize = 10.sp)
             }
+            OutlinedButton(onClick = { showSecurity = true }) { Text("Security") }
             Button(enabled = !running, onClick = {
                 runCatching { save() }.onFailure { output = "Save failed: ${it.message}" }
                 running = true
@@ -75,6 +81,7 @@ fun IdeScreen() {
             OutlinedButton(onClick = { runCatching { save() }.onFailure { output = it.message ?: "Save failed" } }) { Text(if (dirty) "Save *" else "Save") }
             OutlinedButton(onClick = { showCreate = true }) { Text("New project") }
             OutlinedButton(onClick = { code = Formatting.formatPython(code); dirty = true }) { Text("Format") }
+            OutlinedButton(onClick = { showSecurity = true }) { Text("Security") }
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -98,7 +105,9 @@ fun IdeScreen() {
         }
     }
 
-    if (showCreate) {
+    }
+
+    if (!showSecurity && showCreate) {
         AlertDialog(
             onDismissRequest = { showCreate = false },
             title = { Text("Project files - $project") },
@@ -120,7 +129,7 @@ fun IdeScreen() {
         )
     }
 
-    if (showFiles) {
+    if (!showSecurity && showFiles) {
         AlertDialog(
             onDismissRequest = { showFiles = false },
             title = { Text("Project files - $project") },
