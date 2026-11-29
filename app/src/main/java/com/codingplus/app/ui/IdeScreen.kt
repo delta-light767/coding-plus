@@ -59,6 +59,7 @@ fun IdeScreen() {
                 Text("CODING PLUS", color = Color(0xFF39C6FF), fontSize = 20.sp)
                 Text("PYTHON IDE  ÔÇó  PROJECT WORKSPACE", color = Color(0xFF8093AD), fontSize = 10.sp)
             }
+            OutlinedButton(onClick = { showSecurity = true }) { Text("Security") }
             Button(enabled = !running, onClick = {
                 runCatching { save() }.onFailure { output = "Save failed: ${it.message}" }
                 running = true
