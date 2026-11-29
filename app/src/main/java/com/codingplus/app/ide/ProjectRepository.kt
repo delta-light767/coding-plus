@@ -16,7 +16,7 @@ class ProjectRepository(context: Context) {
         val dir = File(root, safe)
         check(dir.mkdirs() || dir.isDirectory) { "Could not create project" }
         val main = File(dir, "main.py")
-        if (!main.exists()) main.writeText("print(\\"Hello from $safe\\")\\n")
+        if (!main.exists()) main.writeText("print(\"Hello from $safe\")\n")
         return safe
     }
 
@@ -24,7 +24,7 @@ class ProjectRepository(context: Context) {
         val dir = projectDir(project)
         return dir.walkTopDown().filter { it.isFile }.map {
             ProjectFile(it.name, dir.toPath().relativize(it.toPath()).toString().replace(File.separatorChar, '/'), it.lastModified())
-        }.sortedBy { it.relativePath }
+        }.sortedBy { it.relativePath }.toList()
     }
 
     fun read(project: String, path: String): String = resolve(project, path).readText(Charsets.UTF_8)
@@ -72,7 +72,7 @@ class ProjectRepository(context: Context) {
 
     private fun validateName(name: String): String {
         val value = name.trim()
-        require(value.matches(Regex("[A-Za-z0-9 _.-]{1,48}")) && value != "." && value != "..") { "Use 1–48 letters, numbers, spaces, dots, _ or -" }
+        require(value.matches(Regex("[A-Za-z0-9 _.-]{1,48}")) && value != "." && value != "..") { "Use 1-48 letters, numbers, spaces, dots, _ or -" }
         return value
     }
 }

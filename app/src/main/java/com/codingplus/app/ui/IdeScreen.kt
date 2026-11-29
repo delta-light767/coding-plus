@@ -28,8 +28,8 @@ fun IdeScreen() {
     var projects by remember { mutableStateOf(repository.listProjects()) }
     var project by remember { mutableStateOf(projects.firstOrNull() ?: repository.createProject("MyProject")) }
     var fileName by remember { mutableStateOf("main.py") }
-    var code by remember { mutableStateOf(runCatching { repository.read(project, fileName) }.getOrDefault("print(\\"Hello from CODING PLUS\\")\\n")) }
-    var output by remember { mutableStateOf("Python 3.12 runtime • Ready") }
+    var code by remember { mutableStateOf(runCatching { repository.read(project, fileName) }.getOrDefault("print(\"Hello from CODING PLUS\")\n")) }
+    var output by remember { mutableStateOf("Python 3.12 runtime - Ready") }
     var running by remember { mutableStateOf(false) }
     var dirty by remember { mutableStateOf(false) }
     var showCreate by remember { mutableStateOf(false) }
@@ -52,12 +52,12 @@ fun IdeScreen() {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("CODING PLUS", color = Color(0xFF39C6FF), fontSize = 20.sp)
-                Text("PYTHON IDE  •  PROJECT WORKSPACE", color = Color(0xFF8093AD), fontSize = 10.sp)
+                Text("PYTHON IDE  ÔÇó  PROJECT WORKSPACE", color = Color(0xFF8093AD), fontSize = 10.sp)
             }
             Button(enabled = !running, onClick = {
                 runCatching { save() }.onFailure { output = "Save failed: ${it.message}" }
                 running = true
-                output = "Running…"
+                output = "Running..."
                 val snapshot = code
                 scope.launch {
                     output = try {
@@ -67,7 +67,7 @@ fun IdeScreen() {
                     }
                     running = false
                 }
-            }) { Text(if (running) "RUNNING" else "▶ RUN") }
+            }) { Text(if (running) "RUNNING" else "RUN") }
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -88,7 +88,7 @@ fun IdeScreen() {
                 onValueChange = { code = it; dirty = true },
                 modifier = Modifier.fillMaxSize().padding(12.dp),
                 textStyle = TextStyle(color = Color(0xFFE2ECF8), fontSize = 14.sp, lineHeight = 21.sp),
-                decorationBox = { inner -> Box { if (code.isEmpty()) Text("Write Python…", color = Color.Gray); inner() } }
+                decorationBox = { inner -> Box { if (code.isEmpty()) Text("Write Python...", color = Color.Gray); inner() } }
             )
         }
         Spacer(Modifier.height(8.dp))
@@ -101,7 +101,7 @@ fun IdeScreen() {
     if (showCreate) {
         AlertDialog(
             onDismissRequest = { showCreate = false },
-            title = { Text("Create project") },
+            title = { Text("Project files - $project") },
             text = { OutlinedTextField(value = newProject, onValueChange = { newProject = it }, label = { Text("Project name") }, singleLine = true) },
             confirmButton = {
                 TextButton(onClick = {
@@ -123,7 +123,7 @@ fun IdeScreen() {
     if (showFiles) {
         AlertDialog(
             onDismissRequest = { showFiles = false },
-            title = { Text("Project files — $project") },
+            title = { Text("Project files - $project") },
             text = {
                 Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                     repository.listFiles(project).forEach { item ->
