@@ -199,8 +199,10 @@ private fun PatternGrid(
     onPatternChanged: (List<Int>) -> Unit,
     enabled: Boolean
 ) {
+    val latestPattern by rememberUpdatedState(pattern)
+    val latestCallback by rememberUpdatedState(onPatternChanged)
     Canvas(
-        modifier = Modifier.size(270.dp).pointerInput(enabled, pattern) {
+        modifier = Modifier.size(270.dp).pointerInput(enabled) {
             if (!enabled) return@pointerInput
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -214,7 +216,8 @@ private fun PatternGrid(
                     val center = Offset((column + 0.5f) * width / 3f, (row + 0.5f) * height / 3f)
                     if ((position - center).getDistance() <= radius) {
                         val index = row * 3 + column
-                        if (index !in pattern) onPatternChanged(pattern + index)
+                        val current = latestPattern
+                        if (index !in current) latestCallback(current + index)
                     }
                 }
 
