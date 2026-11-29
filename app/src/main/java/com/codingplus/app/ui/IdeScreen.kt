@@ -35,6 +35,7 @@ fun IdeScreen() {
     var showCreate by remember { mutableStateOf(false) }
     var newProject by remember { mutableStateOf("") }
     var showFiles by remember { mutableStateOf(false) }
+    var showSecurity by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun save() {
@@ -48,13 +49,18 @@ fun IdeScreen() {
             .onFailure { output = "Open failed: ${it.message}" }
     }
 
+    if (showSecurity) {
+        SecurityScreen(onBack = { showSecurity = false })
+    } else {
     Column(Modifier.fillMaxSize().background(Color(0xFF080D18)).padding(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("CODING PLUS", color = Color(0xFF39C6FF), fontSize = 20.sp)
-                Text("PYTHON IDE  ÔÇó  PROJECT WORKSPACE", color = Color(0xFF8093AD), fontSize = 10.sp)
+                Text("PYTHON IDE - PROJECT WORKSPACE", color = Color(0xFF8093AD), fontSize = 10.sp)
             }
-            Button(enabled = !running, onClick = {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = { showSecurity = true }) { Text("Security") }
+                Button(enabled = !running, onClick = {
                 runCatching { save() }.onFailure { output = "Save failed: ${it.message}" }
                 running = true
                 output = "Running..."
@@ -67,7 +73,8 @@ fun IdeScreen() {
                     }
                     running = false
                 }
-            }) { Text(if (running) "RUNNING" else "RUN") }
+                }) { Text(if (running) "RUNNING" else "RUN") }
+            }
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -140,5 +147,6 @@ fun IdeScreen() {
             },
             confirmButton = { TextButton(onClick = { showFiles = false }) { Text("Close") } }
         )
+    }
     }
 }
